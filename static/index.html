@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calorie Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #22c55e;
+      color: white;
+      padding: 16px 20px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+
+    .totals {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .total-item { text-align: center; }
+    .total-item .value { font-size: 22px; font-weight: 700; color: #22c55e; }
+    .total-item .label { font-size: 11px; color: #888; margin-top: 2px; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card h2 { font-size: 14px; font-weight: 600; color: #555; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: #22c55e; }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #22c55e;
+      color: white;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #16a34a; }
+    .btn-outline {
+      background: white;
+      color: #22c55e;
+      border: 2px solid #22c55e;
+      margin-top: 8px;
+    }
+    .btn-outline:hover { background: #f0fdf4; }
+
+    .photo-drop {
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      margin-bottom: 8px;
+    }
+    .photo-drop:hover { border-color: #22c55e; }
+    .photo-drop .icon { font-size: 32px; margin-bottom: 8px; }
+    .photo-drop p { font-size: 14px; color: #888; }
+
+    /* Confirmation card */
+    .confirm-card {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .confirm-card .confirm-title {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .confirm-card .food-detected {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .confirm-card .food-macros {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 14px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .confirm-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-confirm {
+      background: #22c55e;
+      color: white;
+    }
+
+    .btn-deny {
+      background: #f3f4f6;
+      color: #444;
+    }
+
+    .btn-deny:hover { background: #e5e7eb; }
+
+    /* Search results */
+    .result-item {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .result-item .name { font-weight: 600; font-size: 14px; }
+    .result-item .brand { font-size: 12px; color: #888; margin-top: 2px; }
+    .result-item .macros { font-size: 12px; color: #666; margin-top: 4px; }
+    .result-item .cal { font-size: 18px; font-weight: 700; color: #22c55e; text-align: right; white-space: nowrap; }
+    .result-item .cal span { display: block; font-size: 10px; color: #aaa; font-weight: 400; }
+
+    .log-btn {
+      margin-top: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: none;
+      background: #22c55e;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .log-btn:hover { background: #16a34a; }
+    .logged-badge {
+      margin-top: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #16a34a;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .log-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-entry .name { font-weight: 600; font-size: 14px; }
+    .log-entry .time { font-size: 11px; color: #aaa; margin-top: 2px; }
+    .log-entry .cal { font-size: 16px; font-weight: 700; color: #22c55e; }
+    .del-btn { background: none; border: none; color: #ddd; cursor: pointer; font-size: 16px; padding: 4px 8px; }
+    .del-btn:hover { color: #f87171; }
+
+    .empty { text-align: center; color: #aaa; padding: 20px; font-size: 14px; }
+    .status { font-size: 13px; color: #888; margin-top: 8px; min-height: 20px; }
+    .status.error { color: #ef4444; }
+    .status.success { color: #22c55e; }
+
+    .spinner { display: inline-block; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>🥗 Calorie Tracker</header>
+
+<div class="container">
+
+  <div class="totals">
+    <div class="total-item"><div class="value" id="t-cal">0</div><div class="label">Calories</div></div>
+    <div class="total-item"><div class="value" id="t-pro">0g</div><div class="label">Protein</div></div>
+    <div class="total-item"><div class="value" id="t-carb">0g</div><div class="label">Carbs</div></div>
+    <div class="total-item"><div class="value" id="t-fat">0g</div><div class="label">Fat</div></div>
+  </div>
+
+  <!-- Photo -->
+  <div class="card">
+    <h2>📷 Snap a Photo</h2>
+    <div class="photo-drop" onclick="document.getElementById('photo-input').click()">
+      <div class="icon">📷</div>
+      <p id="photo-label">Tap to upload a food photo</p>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="analyzePhoto()" />
+    <button class="btn btn-outline" onclick="document.getElementById('photo-input').click()">Choose Photo</button>
+    <div class="status" id="photo-status"></div>
+    <div id="photo-confirm"></div>
+  </div>
+
+  <!-- Search -->
+  <div class="card">
+    <h2>🔍 Search Food</h2>
+    <input type="text" id="food-input" placeholder="e.g. french fries" />
+    <input type="text" id="restaurant-input" placeholder="Restaurant (optional, e.g. McDonald's)" />
+    <button class="btn" onclick="searchFood()">Search</button>
+    <div class="status" id="search-status"></div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <h2>📋 Today's Log</h2>
+    <div id="log-entries"><div class="empty">No meals logged yet</div></div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000';
+
+  async function loadTotals() {
+    const res = await fetch(`${API}/log/today/totals`);
+    const data = await res.json();
+    document.getElementById('t-cal').textContent = data.calories;
+    document.getElementById('t-pro').textContent = data.protein_g + 'g';
+    document.getElementById('t-carb').textContent = data.carbs_g + 'g';
+    document.getElementById('t-fat').textContent = data.fat_g + 'g';
+  }
+
+  async function loadLog() {
+    const res = await fetch(`${API}/log/today`);
+    const entries = await res.json();
+    const el = document.getElementById('log-entries');
+    if (!entries.length) { el.innerHTML = '<div class="empty">No meals logged yet</div>'; return; }
+    el.innerHTML = entries.map(e => `
+      <div class="log-entry">
+        <div>
+          <div class="name">${e.food_name}</div>
+          <div class="time">${new Date(e.logged_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="cal">${e.calories}</div>
+          <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function analyzePhoto() {
+    const file = document.getElementById('photo-input').files[0];
+    if (!file) return;
+    document.getElementById('photo-label').textContent = file.name;
+    const status = document.getElementById('photo-status');
+    const confirmEl = document.getElementById('photo-confirm');
+    confirmEl.innerHTML = '';
+    status.innerHTML = '<span class="spinner">⏳</span> Analyzing photo...';
+    status.className = 'status';
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const res = await fetch(`${API}/photo/analyze`, {method:'POST', body: form});
+      const data = await res.json();
+
+      if (!data.nutrition || data.nutrition.length === 0) {
+        status.textContent = 'Could not find nutrition data for this food.';
+        status.className = 'status error';
+        return;
+      }
+
+      status.textContent = '';
+      const top = data.nutrition[0];
+      const restaurant = data.restaurant ? ` from ${data.restaurant}` : '';
+
+      confirmEl.innerHTML = `
+        <div class="confirm-card">
+          <div class="confirm-title">Is this what you ate?</div>
+          <div class="food-detected">${data.identified_food}${restaurant}</div>
+          <div class="food-macros">
+            ${top.calories} cal &nbsp;|&nbsp; P: ${top.protein_g}g &nbsp; C: ${top.carbs_g}g &nbsp; F: ${top.fat_g}g &nbsp;• ${top.serving_size}
+          </div>
+          <div class="confirm-actions">
+            <button class="btn-confirm" onclick="confirmLog(${JSON.stringify(top).replace(/"/g, '&quot;')}, 'photo-confirm')">Yes, Log It</button>
+            <button class="btn-deny" onclick="dismissConfirm('photo-confirm', 'photo-status', 'Try uploading a clearer photo.')">Not Right</button>
+          </div>
+        </div>
+      `;
+    } catch (e) {
+      status.textContent = 'Could not identify food. Try another photo.';
+      status.className = 'status error';
+    }
+  }
+
+  async function searchFood() {
+    const query = document.getElementById('food-input').value.trim();
+    const restaurant = document.getElementById('restaurant-input').value.trim();
+    if (!query) return;
+    const status = document.getElementById('search-status');
+    status.innerHTML = '<span class="spinner">⏳</span> Searching...';
+    status.className = 'status';
+    try {
+      const res = await fetch(`${API}/nutrition/search`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({query, restaurant: restaurant || null})
+      });
+      const results = await res.json();
+      status.textContent = `${results.length} result(s) found`;
+      document.getElementById('search-results').innerHTML = results.map((r, i) => renderResult(r, i)).join('');
+    } catch (e) {
+      status.textContent = 'Search failed. Try again.';
+      status.className = 'status error';
+    }
+  }
+
+  function renderResult(r, i) {
+    const data = JSON.stringify(r).replace(/"/g, '&quot;');
+    return `
+      <div class="result-item" id="result-${i}">
+        <div style="flex:1">
+          <div class="name">${r.food_name}</div>
+          ${r.brand ? `<div class="brand">${r.brand}</div>` : ''}
+          <div class="macros">P: ${r.protein_g}g &nbsp; C: ${r.carbs_g}g &nbsp; F: ${r.fat_g}g &nbsp;• ${r.serving_size}</div>
+          <button class="log-btn" id="log-btn-${i}" onclick="logFromSearch(${data}, ${i})">+ Log This</button>
+        </div>
+        <div class="cal">${r.calories}<span>kcal</span></div>
+      </div>`;
+  }
+
+  async function logFromSearch(food, i) {
+    await logFood(food);
+    const btn = document.getElementById(`log-btn-${i}`);
+    if (btn) btn.outerHTML = '<div class="logged-badge">✓ Logged</div>';
+  }
+
+  async function confirmLog(food, confirmElId) {
+    await logFood(food);
+    document.getElementById(confirmElId).innerHTML = `
+      <div class="confirm-card" style="background:#f0fdf4;border-color:#86efac">
+        <div style="font-size:16px;font-weight:700;color:#16a34a">✓ Logged successfully!</div>
+      </div>`;
+  }
+
+  function dismissConfirm(confirmElId, statusElId, msg) {
+    document.getElementById(confirmElId).innerHTML = '';
+    const s = document.getElementById(statusElId);
+    s.textContent = msg;
+    s.className = 'status error';
+  }
+
+  async function logFood(food) {
+    await fetch(`${API}/log/add`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...food, quantity: 1.0})
+    });
+    await loadTotals();
+    await loadLog();
+  }
+
+  async function deleteEntry(id) {
+    await fetch(`${API}/log/${id}`, {method:'DELETE'});
+    await loadTotals();
+    await loadLog();
+  }
+
+  document.getElementById('food-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchFood();
+  });
+
+  loadTotals();
+  loadLog();
+</script>
+</body>
+</html>
